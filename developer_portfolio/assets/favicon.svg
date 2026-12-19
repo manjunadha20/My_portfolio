@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="favGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#8b5cf6" />
+      <stop offset="100%" stop-color="#22d3ee" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0b1120" />
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="none" stroke="url(#favGrad)" stroke-width="3" />
+  <text x="32" y="40" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="22" font-weight="700">&lt;/&gt;</text>
+</svg>
