@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Full-stack developer portfolio of Viswanadhuni Manjunadha — Python, Flask, SQL, HTML5, CSS3, and JavaScript." />
+  <meta name="author" content="Viswanadhuni Manjunadha" />
+  <title>Viswanadhuni Manjunadha | Full-Stack Developer Portfolio</title>
+
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+
+<body>
+  <!-- Skip link for keyboard and screen-reader users -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Desktop-only subtle cursor glow -->
+  <div id="cursor-glow" class="cursor-glow" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       MACRO: SKILL SVG ICONS
+       ========================================================= -->
+  {% macro render_skill_icon(icon_key) -%}
+    {% if icon_key == 'html' %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M4 3l1.5 16.5L12 21l6.5-1.5L20 3H4z"></path>
+        <path d="M8 8h8l-.5 4H9l.3 3.5L12 16l2.7-.5.3-2.5"></path>
+      </svg>
+    {% elif icon_key == 'css' %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M4 3l1.5 16.5L12 21l6.5-1.5L20 3H4z"></path>
+        <path d="M7.5 8h9l-1 4.5H9.5l3.5 3.5-1 .5-3.5-1"></path>
+      </svg>
+    {% elif icon_key == 'js' %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+        <path d="M10 10v5a2 2 0 0 1-2 2"></path>
+        <path d="M14 15.5c.5.7 1.3 1 2.2 1 1 0 1.8-.5 1.8-1.4 0-1-.9-1.3-2-1.7-1-.4-1.8-.8-1.8-1.7 0-.9.8-1.5 1.8-1.5.8 0 1.5.3 2 .8"></path>
+      </svg>
+    {% elif icon_key == 'python' %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M12 3c-3 0-4 1.3-4 3v2h5v1H6.5C4.6 9 3 10.5 3 13s1.6 4 3.5 4H8v-2.2c0-1.5 1.2-2.8 3-2.8h5c1.5 0 2.5-1 2.5-2.5V6c0-1.7-1.5-3-4-3h-2.5z"></path>
+        <path d="M12 21c3 0 4-1.3 4-3v-2h-5v-1h6.5c1.9 0 3.5-1.5 3.5-4s-1.6-4-3.5-4H16v2.2c0 1.5-1.2 2.8-3 2.8H8c-1.5 0-2.5 1-2.5 2.5V18c0 1.7 1.5 3 4 3H12z"></path>
+      </svg>
+    {% elif icon_key == 'flask' %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M9 3h6"></path>
+        <path d="M10 3v6l-5.2 8.7A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-3.3L14 9V3"></path>
+        <path d="M7.5 15h9"></path>
+      </svg>
+    {% elif icon_key in ['sql', 'sqlplus'] %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+        <path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path>
+        <path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"></path>
+      </svg>
+    {% elif icon_key == 'git' %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="6" cy="6" r="2.5"></circle>
+        <circle cx="18" cy="8" r="2.5"></circle>
+        <circle cx="6" cy="18" r="2.5"></circle>
+        <path d="M6 8.5v7"></path>
+        <path d="M8.5 6.5c4 0 7 1 9.5 1.5"></path>
+      </svg>
+    {% elif icon_key == 'github' %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M9 19c-4.5 1.4-4.5-2-6-2.5m12 5v-3.5c0-1 .3-1.7-.7-2.4 2.8-.3 5.7-1.4 5.7-6a4.7 4.7 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.3 1.2a11.4 11.4 0 0 0-6 0C6.5 2.9 5.5 3.2 5.5 3.2a4.3 4.3 0 0 0-.1 3.2A4.7 4.7 0 0 0 4 9.6c0 4.6 2.9 5.7 5.7 6-.6.5-.7 1.2-.7 2.4V21.5"></path>
+      </svg>
+    {% elif icon_key == 'vscode' %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M17 3l4 2v14l-4 2-9-8-4 3-2-1.5L6.5 12 2 9.5 4 8l4 3 9-8z"></path>
+      </svg>
+    {% else %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <polyline points="16 18 22 12 16 6"></polyline>
+        <polyline points="8 6 2 12 8 18"></polyline>
+      </svg>
+    {% endif %}
+  {%- endmacro %}
+
+  <!-- =========================================================
+       SECTION 1: STICKY GLASSMORPHISM NAVIGATION BAR
+       ========================================================= -->
+  <header class="site-header" id="top">
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+    </div>
+
+    <div class="container nav-container">
+      <a href="#home" class="brand-logo" aria-label="Viswanadhuni Manjunadha Home">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">Viswanadhuni Manjunadha</span>
+      </a>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+        <ul class="nav-list" id="nav-list">
+          <li><a href="#home" class="nav-link active" data-section="home">Home</a></li>
+          <li><a href="#about" class="nav-link" data-section="about">About</a></li>
+          <li><a href="#skills" class="nav-link" data-section="skills">Skills</a></li>
+          <li><a href="#projects" class="nav-link" data-section="projects">Projects</a></li>
+          <li><a href="#education" class="nav-link" data-section="education">Education</a></li>
+          <li><a href="#contact" class="nav-link" data-section="contact">Contact</a></li>
+        </ul>
+        <span class="nav-underline" id="nav-underline" aria-hidden="true"></span>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light theme"
+          aria-pressed="false" title="Toggle Dark / Light Theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41">
+            </path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <a href="/assets/VISWANADHUNI%20MANJUNADHA%20RESUME.pdf" download="VISWANADHUNI MANJUNADHA RESUME.pdf"
+          class="btn btn-sm btn-outline nav-resume-btn" title="Download Resume PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Resume</span>
+        </a>
+
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Open navigation menu"
+          aria-expanded="false" aria-controls="mobile-drawer">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <nav aria-label="Mobile navigation">
+        <ul class="mobile-nav-list">
+          <li><a href="#home" class="mobile-nav-link active" data-section="home">Home</a></li>
+          <li><a href="#about" class="mobile-nav-link" data-section="about">About</a></li>
+          <li><a href="#skills" class="mobile-nav-link" data-section="skills">Skills</a></li>
+          <li><a href="#projects" class="mobile-nav-link" data-section="projects">Projects</a></li>
+          <li><a href="#education" class="mobile-nav-link" data-section="education">Education</a></li>
+          <li><a href="#contact" class="mobile-nav-link" data-section="contact">Contact</a></li>
+        </ul>
+        <a href="/assets/VISWANADHUNI%20MANJUNADHA%20RESUME.pdf" download="VISWANADHUNI MANJUNADHA RESUME.pdf"
+          class="btn btn-primary mobile-resume-btn">
+          Download Resume (PDF)
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- =========================================================
+         SECTION 2: HERO SECTION
+         ========================================================= -->
+    <section id="home" class="hero-section">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-orb orb-1"></div>
+        <div class="hero-orb orb-2"></div>
+        <div class="hero-orb orb-3"></div>
+        <div class="hero-grid-pattern"></div>
+      </div>
+
+      <div class="container hero-container">
+        <div class="hero-content reveal">
+          <div class="hero-badge">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Full-Stack Python &amp; Web Developer</span>
+          </div>
+
+          <h1 class="hero-title">
+            Hi, I'm <span class="gradient-text">Viswanadhuni Manjunadha</span>
+            <span class="wave-emoji" aria-hidden="true">&#128075;</span>
+          </h1>
+
+          <p class="hero-role" aria-live="polite">
+            <span class="role-prefix">I am a </span>
+            <span id="typed-role" class="typed-role">Full-Stack Developer</span>
+            <span class="typing-cursor" aria-hidden="true">|</span>
+          </p>
+
+          <p class="hero-description">
+            I'm a passionate Computer Science and Engineering graduate who builds responsive, database-driven
+            web applications using Python, Flask, SQL, HTML5, CSS3, and JavaScript. I love turning ideas into
+            clean, scalable software solutions.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#projects" class="btn btn-primary btn-glow">
+              <span>View My Projects</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+
+            <a href="/assets/VISWANADHUNI%20MANJUNADHA%20RESUME.pdf" download="VISWANADHUNI MANJUNADHA RESUME.pdf"
+              class="btn btn-glass">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download Resume</span>
+            </a>
+
+            <a href="#contact" class="btn btn-outline">
+              <span>Contact Me</span>
+            </a>
+          </div>
+
+          <div class="hero-stats" aria-label="Live portfolio database metrics">
+            <div class="stat-pill">
+              <span class="stat-value">{{ stats.project_count }}</span>
+              <span class="stat-label">Projects</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-value">{{ stats.skill_count }}</span>
+              <span class="stat-label">Skills</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-value" id="total-likes-stat">{{ stats.total_likes }}</span>
+              <span class="stat-label">Project Likes</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-value">{{ stats.page_views }}</span>
+              <span class="stat-label">DB Views</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal">
+          <div class="profile-frame glass-card">
+            <div class="profile-glow" aria-hidden="true"></div>
+            <img src="/assets/manju_photo.jpeg" alt="Profile portrait of Viswanadhuni Manjunadha"
+              class="profile-image" width="360" height="360" />
+            <div class="floating-chip chip-top" aria-hidden="true">
+              <span class="chip-dot blue"></span>
+              <span>Python &amp; SQL Backend</span>
+            </div>
+            <div class="floating-chip chip-bottom" aria-hidden="true">
+              <span class="chip-dot purple"></span>
+              <span>HTML &bull; CSS &bull; JS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a href="#about" class="scroll-indicator" aria-label="Scroll down to About section">
+        <span class="mouse-outline" aria-hidden="true">
+          <span class="mouse-wheel"></span>
+        </span>
+      </a>
+    </section>
+
+    <!-- =========================================================
+         SECTION 3: ABOUT ME
+         ========================================================= -->
+    <section id="about" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Get To Know Me</span>
+          <h2 class="section-title">About <span class="gradient-text">Me</span></h2>
+          <p class="section-subtitle">
+            Passionate about technology, driven by curiosity, and committed to building practical full-stack software solutions.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-media reveal">
+            <div class="about-image-card glass-card">
+              <img src="/assets/manju_photo.jpeg"
+                alt="Portrait of Viswanadhuni Manjunadha" class="about-image" width="340"
+                height="340" loading="lazy" />
+              <div class="about-caption">
+                <strong>Viswanadhuni Manjunadha</strong>
+                <span>Ponnuru, Andhra Pradesh, India</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-content reveal">
+            <div class="about-bio glass-card">
+              <h3>Personal Introduction</h3>
+              <p>
+                Hello! I'm <strong>Viswanadhuni Manjunadha</strong>, a dedicated computer science learner and aspiring
+                full-stack software developer passionate about turning ideas into clean, accessible, database-backed web applications.
+              </p>
+              <p>
+                <strong>Educational Background:</strong> I am pursuing <em>B.Tech in Computer Science and Engineering</em>
+                at <em>Chebrolu Engineering College, Chebrolu, Andhra Pradesh</em>, focusing on programming fundamentals,
+                database management systems, problem-solving, and modern web development.
+              </p>
+              <p>
+                <strong>Programming Interests &amp; Career Goals:</strong> I enjoy building end-to-end systems with
+                Python, Flask, SQL, HTML5, CSS3, and JavaScript. My goal is to grow into a versatile software engineer
+                who writes maintainable code and collaborates on impactful real-world products.
+              </p>
+            </div>
+
+            <div class="about-cards-grid">
+              <article class="info-card glass-card">
+                <div class="info-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                  </svg>
+                </div>
+                <h4>Frontend &amp; UI Engineering</h4>
+                <p>Building responsive, accessible interfaces using semantic HTML5, modern CSS3 Grid/Flexbox, and Vanilla JavaScript.</p>
+              </article>
+
+              <article class="info-card glass-card">
+                <div class="info-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+                    <path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path>
+                    <path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"></path>
+                  </svg>
+                </div>
+                <h4>Python &amp; SQL Backend</h4>
+                <p>Designing RESTful APIs with Python &amp; Flask, writing parameterized SQL queries, and modeling relational databases.</p>
+              </article>
+
+              <article class="info-card glass-card">
+                <div class="info-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 6v6l4 2"></path>
+                  </svg>
+                </div>
+                <h4>Tools &amp; Continuous Learning</h4>
+                <p>Version control with Git &amp; GitHub, clean coding practices, debugging workflows, and exploring AI/ML integrations.</p>
+              </article>
+
+              <article class="info-card glass-card">
+                <div class="info-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                </div>
+                <h4>Career Objective</h4>
+                <p>Seeking entry-level Software Developer and Full-Stack roles to apply Python, SQL, and web skills to real-world products.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 4: TECHNICAL SKILLS (FROM SQLITE)
+         ========================================================= -->
+    <section id="skills" class="section section-alt">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Tech Stack &amp; Tools</span>
+          <h2 class="section-title">Technical <span class="gradient-text">Skills</span></h2>
+          <p class="section-subtitle">
+            Core languages, backend frameworks, databases, and developer tools loaded dynamically from SQLite.
+          </p>
+        </div>
+
+        <div class="skills-grid">
+          {% for skill in skills %}
+          <article class="skill-card glass-card reveal">
+            <div class="skill-icon {{ skill.color_class }}" aria-hidden="true">
+              {{ render_skill_icon(skill.icon_key) }}
+            </div>
+            <h3>{{ skill.name }}</h3>
+            <p class="skill-tag">{{ skill.tagline }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 5: PROJECTS SHOWCASE (FROM SQLITE + REST API)
+         ========================================================= -->
+    <section id="projects" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Database-Backed Showcase</span>
+          <h2 class="section-title">Academic &amp; Full-Stack <span class="gradient-text">Projects</span></h2>
+          <p class="section-subtitle">
+            Filter by category, search technologies, view architecture details, or applaud a project (saved in SQLite).
+          </p>
+        </div>
+
+        <!-- Interactive Category Filter & Search -->
+        <div class="project-controls reveal">
+          <div class="project-filters" role="group" aria-label="Filter projects by technology">
+            <button type="button" class="filter-btn active" data-filter="all">All Projects</button>
+            <button type="button" class="filter-btn" data-filter="fullstack">Full-Stack</button>
+            <button type="button" class="filter-btn" data-filter="python">Python</button>
+            <button type="button" class="filter-btn" data-filter="frontend">Frontend</button>
+          </div>
+
+          <div class="project-search-wrap">
+            <input type="search" id="project-search" class="project-search-input"
+              placeholder="Search projects or tech (e.g. Flask, SQL, AI)..."
+              aria-label="Search projects" />
+          </div>
+        </div>
+
+        <div class="projects-grid" id="projects-grid">
+          {% for project in projects %}
+          <article class="project-card glass-card reveal" data-category="{{ project.category }}"
+            data-project-id="{{ project.id }}">
+            <div class="project-image-wrap">
+              <img src="{{ project.image_url }}" alt="Preview illustration of {{ project.title }}"
+                class="project-image" width="640" height="380" loading="lazy" />
+              <span class="project-status-badge">{{ project.badge }}</span>
+            </div>
+
+            <div class="project-body">
+              <h3 class="project-title">{{ project.title }}</h3>
+              <p class="project-description">{{ project.description }}</p>
+
+              <div class="tech-badges" aria-label="Technologies used">
+                {% for tech in project.tech %}
+                <span class="tech-badge">{{ tech }}</span>
+                {% endfor %}
+              </div>
+
+              <div class="project-actions">
+                {% if project.github_url %}
+                <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"
+                  class="btn btn-sm btn-outline">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path
+                      d="M9 19c-4.5 1.4-4.5-2-6-2.5m12 5v-3.5c0-1 .3-1.7-.7-2.4 2.8-.3 5.7-1.4 5.7-6a4.7 4.7 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.3 1.2a11.4 11.4 0 0 0-6 0C6.5 2.9 5.5 3.2 5.5 3.2a4.3 4.3 0 0 0-.1 3.2A4.7 4.7 0 0 0 4 9.6c0 4.6 2.9 5.7 5.7 6-.6.5-.7 1.2-.7 2.4V21.5">
+                    </path>
+                  </svg>
+                  <span>GitHub</span>
+                </a>
+                {% endif %}
+
+                {% if project.demo_url %}
+                <a href="{{ project.demo_url }}" target="_blank" rel="noopener noreferrer"
+                  class="btn btn-sm btn-primary">
+                  <span>Live Demo</span>
+                </a>
+                {% endif %}
+
+                <button type="button" class="btn btn-sm btn-glass project-details-btn"
+                  data-project-id="{{ project.id }}" aria-label="View details for {{ project.title }}">
+                  Details
+                </button>
+
+                <button type="button" class="btn btn-sm btn-glass project-like-btn"
+                  data-project-id="{{ project.id }}" aria-label="Like {{ project.title }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                  <span class="like-count">{{ project.likes_count }}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+
+        <p id="projects-empty-state" class="projects-empty-state" hidden>
+          No projects match your current filter or search query.
+        </p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 6: EDUCATION TIMELINE (FROM SQLITE)
+         ========================================================= -->
+    <section id="education" class="section section-alt">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Academic Background</span>
+          <h2 class="section-title">My <span class="gradient-text">Academic Journey</span></h2>
+          <p class="section-subtitle">
+            A journey of learning, building technical skills, and developing a strong foundation in computer science.
+          </p>
+        </div>
+
+        <div class="timeline">
+          {% for edu in education %}
+          <article class="timeline-item reveal">
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <div class="timeline-card glass-card">
+              <div class="timeline-meta">
+                <span class="timeline-year">{{ edu.period }}</span>
+              </div>
+              <h3 class="timeline-degree">{{ edu.degree }}</h3>
+              <p class="timeline-institution">{{ edu.institution }}</p>
+              {% if edu.specialization %}
+              <p class="timeline-spec"><strong>Specialization:</strong> {{ edu.specialization }}</p>
+              {% endif %}
+              {% if edu.achievements %}
+              <ul class="timeline-achievements">
+                {% for item in edu.achievements %}
+                <li>{{ item }}</li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 7: FULL-STACK CONTACT ME (SAVED IN SQLITE)
+         ========================================================= -->
+    <section id="contact" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Let's Connect</span>
+          <h2 class="section-title">Contact <span class="gradient-text">Me</span></h2>
+          <p class="section-subtitle">
+            Send a message directly through the form below—your inquiry is validated by Python and persisted in SQLite.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <!-- Contact Information Cards -->
+          <div class="contact-info reveal">
+            <div class="contact-card glass-card">
+              <div class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </div>
+              <div class="contact-details">
+                <h3>Email</h3>
+                <a href="mailto:manjunadhaviswanadhuni@gmail.com" id="contact-email-link">manjunadhaviswanadhuni@gmail.com</a>
+                <button type="button" class="copy-email-btn" id="copy-email-btn"
+                  data-email="manjunadhaviswanadhuni@gmail.com">
+                  Copy Email
+                </button>
+              </div>
+            </div>
+
+            <div class="contact-card glass-card">
+              <div class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M9 19c-4.5 1.4-4.5-2-6-2.5m12 5v-3.5c0-1 .3-1.7-.7-2.4 2.8-.3 5.7-1.4 5.7-6a4.7 4.7 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.3 1.2a11.4 11.4 0 0 0-6 0C6.5 2.9 5.5 3.2 5.5 3.2a4.3 4.3 0 0 0-.1 3.2A4.7 4.7 0 0 0 4 9.6c0 4.6 2.9 5.7 5.7 6-.6.5-.7 1.2-.7 2.4V21.5">
+                  </path>
+                </svg>
+              </div>
+              <div class="contact-details">
+                <h3>GitHub</h3>
+                <a href="https://github.com/manjunadha20" target="_blank" rel="noopener noreferrer">
+                  github.com/manjunadha20
+                </a>
+              </div>
+            </div>
+
+            <div class="contact-card glass-card">
+              <div class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                  <rect x="2" y="9" width="4" height="12"></rect>
+                  <circle cx="4" cy="4" r="2"></circle>
+                </svg>
+              </div>
+              <div class="contact-details">
+                <h3>LinkedIn</h3>
+                <a href="https://www.linkedin.com/in/manjunadha-viswanadhuni-b52b4a348/" target="_blank"
+                  rel="noopener noreferrer">
+                  linkedin.com/in/manjunadha-viswanadhuni-b52b4a348/
+                </a>
+              </div>
+            </div>
+
+            <div class="contact-card glass-card">
+              <div class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+              </div>
+              <div class="contact-details">
+                <h3>Location</h3>
+                <p>Ponnuru, Andhra Pradesh, India</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Database-Backed Contact Form -->
+          <form id="contact-form" class="contact-form glass-card reveal" novalidate>
+            <h3>Send a Message</h3>
+            <p class="form-note">
+              Powered by <code>POST /api/contact</code> &mdash; messages are stored securely in SQLite and viewable in the Admin Dashboard.
+            </p>
+
+            <div class="form-group">
+              <label for="sender-name">Name</label>
+              <input type="text" id="sender-name" name="name" placeholder="Enter your name" autocomplete="name"
+                required />
+              <span class="field-error" id="name-error" role="alert"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="sender-email">Email</label>
+              <input type="email" id="sender-email" name="email" placeholder="Enter your email address"
+                autocomplete="email" required />
+              <span class="field-error" id="email-error" role="alert"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="sender-subject">Subject</label>
+              <input type="text" id="sender-subject" name="subject" placeholder="Job Opportunity / Collaboration / Inquiry" />
+              <span class="field-error" id="subject-error" role="alert"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="sender-message">Message</label>
+              <textarea id="sender-message" name="message" rows="5"
+                placeholder="Write your message here (at least 10 characters)..." required></textarea>
+              <span class="field-error" id="message-error" role="alert"></span>
+            </div>
+
+            <button type="submit" id="contact-submit-btn" class="btn btn-primary btn-glow btn-full">
+              <span>Send Message</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+
+            <div id="form-status" class="form-status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       SECTION 8: FOOTER
+       ========================================================= -->
+  <footer class="site-footer">
+    <div class="container footer-container">
+      <div class="footer-brand">
+        <a href="#home" class="brand-logo">
+          <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+          <span class="brand-text">Viswanadhuni Manjunadha</span>
+        </a>
+        <p class="footer-tagline">Full-Stack Portfolio powered by Python, Flask, SQLite, HTML5, CSS3 &amp; JavaScript.</p>
+      </div>
+
+      <nav class="footer-links" aria-label="Footer quick navigation">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#education">Education</a>
+        <a href="#contact">Contact</a>
+        <a href="{{ url_for('admin_dashboard') }}">Admin Panel</a>
+      </nav>
+
+      <div class="footer-socials" aria-label="Social media links">
+        <a href="https://github.com/manjunadha20" target="_blank" rel="noopener noreferrer"
+          aria-label="GitHub profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path
+              d="M9 19c-4.5 1.4-4.5-2-6-2.5m12 5v-3.5c0-1 .3-1.7-.7-2.4 2.8-.3 5.7-1.4 5.7-6a4.7 4.7 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.3 1.2a11.4 11.4 0 0 0-6 0C6.5 2.9 5.5 3.2 5.5 3.2a4.3 4.3 0 0 0-.1 3.2A4.7 4.7 0 0 0 4 9.6c0 4.6 2.9 5.7 5.7 6-.6.5-.7 1.2-.7 2.4V21.5">
+            </path>
+          </svg>
+        </a>
+        <a href="https://www.linkedin.com/in/manjunadha-viswanadhuni-b52b4a348/" target="_blank"
+          rel="noopener noreferrer" aria-label="LinkedIn profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+            <rect x="2" y="9" width="4" height="12"></rect>
+            <circle cx="4" cy="4" r="2"></circle>
+          </svg>
+        </a>
+        <a href="mailto:manjunadhaviswanadhuni@gmail.com" aria-label="Send email">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>&copy; <span id="current-year">2026</span> Viswanadhuni Manjunadha. All rights reserved.</p>
+      <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+        <span>Back to Top</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Interactive Project Details Modal -->
+  <div class="modal-backdrop" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card glass-card">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Close project details">
+        &times;
+      </button>
+      <span class="project-status-badge modal-badge" id="modal-badge">Project</span>
+      <h3 id="modal-title" class="modal-title">Project Title</h3>
+      <p id="modal-description" class="modal-description"></p>
+      <div id="modal-highlights" class="modal-highlights"></div>
+      <div id="modal-tech" class="tech-badges"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Server-rendered SQLite projects payload for modal inspection -->
+  <script id="projects-data" type="application/json">{{ projects | tojson }}</script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

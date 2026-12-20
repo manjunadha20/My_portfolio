@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Full-Stack Developer Portfolio Website
 
 A full-stack personal developer portfolio for **Viswanadhuni Manjunadha**, built with **Python (Flask), SQL (SQLite), HTML5 (Jinja2), CSS3, and Vanilla JavaScript**.
@@ -82,3 +83,7 @@ developer_portfolio/
 - `POST /api/admin/education` — Add education milestone
 - `DELETE /api/admin/education/<id>` — Delete education milestone
 - `POST /api/admin/password` — Update admin password
+=======
+# My_portfolio
+Personal portfolio website showcasing my skills, projects, education, and experience, built using HTML, CSS, JavaScript, Python, and SQL.
+>>>>>>> 760df96d6ea9a5d5cd95bfc5a21ecfda4d5a2a05
