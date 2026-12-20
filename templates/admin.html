@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>Admin Dashboard | Viswanadhuni Manjunadha</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container nav-container">
+      <a href="{{ url_for('index') }}" class="brand-logo">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-text">Portfolio Admin</span>
+      </a>
+
+      <div class="nav-actions">
+        <span class="admin-user-pill">Signed in as <strong>{{ admin_username }}</strong></span>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch theme"
+          aria-pressed="false" title="Toggle Dark / Light Theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline">View Site</a>
+        <form method="POST" action="{{ url_for('admin_logout') }}" style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn btn-sm btn-glass">Logout</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main container">
+    <div class="admin-header">
+      <div>
+        <span class="section-eyebrow">SQLite Content &amp; Inbox Manager</span>
+        <h1 class="section-title">Admin <span class="gradient-text">Dashboard</span></h1>
+      </div>
+      <div id="admin-toast" class="admin-toast" aria-live="polite" hidden></div>
+    </div>
+
+    <!-- Summary Metrics -->
+    <section class="admin-stats-grid" aria-label="Portfolio database statistics">
+      <div class="admin-stat-card glass-card">
+        <span class="admin-stat-label">Page Views</span>
+        <strong class="admin-stat-value">{{ stats.page_views }}</strong>
+      </div>
+      <div class="admin-stat-card glass-card">
+        <span class="admin-stat-label">Unread Messages</span>
+        <strong class="admin-stat-value" id="unread-count-stat">{{ unread_count }}</strong>
+      </div>
+      <div class="admin-stat-card glass-card">
+        <span class="admin-stat-label">Projects</span>
+        <strong class="admin-stat-value">{{ stats.project_count }}</strong>
+      </div>
+      <div class="admin-stat-card glass-card">
+        <span class="admin-stat-label">Total Likes</span>
+        <strong class="admin-stat-value">{{ stats.total_likes }}</strong>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+      <button type="button" class="filter-btn active" data-tab="messages" role="tab" aria-selected="true">
+        Messages ({{ messages | length }})
+      </button>
+      <button type="button" class="filter-btn" data-tab="projects" role="tab" aria-selected="false">
+        Projects ({{ projects | length }})
+      </button>
+      <button type="button" class="filter-btn" data-tab="skills" role="tab" aria-selected="false">
+        Skills ({{ skills | length }})
+      </button>
+      <button type="button" class="filter-btn" data-tab="education" role="tab" aria-selected="false">
+        Education ({{ education | length }})
+      </button>
+      <button type="button" class="filter-btn" data-tab="security" role="tab" aria-selected="false">
+        Security
+      </button>
+    </div>
+
+    <!-- TAB 1: MESSAGES -->
+    <section class="admin-panel" data-panel="messages">
+      <h2 class="admin-panel-title">Contact Form Submissions</h2>
+      {% if messages %}
+      <div class="admin-list" id="messages-list">
+        {% for msg in messages %}
+        <article class="admin-item-card glass-card {{ '' if msg.is_read else 'is-unread' }}" data-msg-id="{{ msg.id }}">
+          <div class="admin-item-head">
+            <div>
+              <h3>{{ msg.subject }}</h3>
+              <p class="admin-meta">
+                From <strong>{{ msg.name }}</strong> &bull;
+                <a href="mailto:{{ msg.email }}">{{ msg.email }}</a> &bull;
+                <span>{{ msg.created_at }}</span>
+              </p>
+            </div>
+            <span class="status-badge {{ 'read' if msg.is_read else 'unread' }}">
+              {{ 'Read' if msg.is_read else 'Unread' }}
+            </span>
+          </div>
+          <p class="admin-message-body">{{ msg.message }}</p>
+          <div class="admin-item-actions">
+            <button type="button" class="btn btn-sm btn-outline toggle-read-btn"
+              data-id="{{ msg.id }}" data-next-read="{{ 0 if msg.is_read else 1 }}">
+              {{ 'Mark Unread' if msg.is_read else 'Mark Read' }}
+            </button>
+            <button type="button" class="btn btn-sm btn-danger delete-msg-btn" data-id="{{ msg.id }}">
+              Delete
+            </button>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="glass-card admin-empty">No contact messages yet. Submissions from the contact form appear here.</div>
+      {% endif %}
+    </section>
+
+    <!-- TAB 2: PROJECTS -->
+    <section class="admin-panel" data-panel="projects" hidden>
+      <div class="admin-split">
+        <form id="project-form" class="glass-card admin-form-card">
+          <h2 class="admin-panel-title" id="project-form-heading">Add New Project</h2>
+          <input type="hidden" id="project-edit-id" value="" />
+
+          <div class="form-group">
+            <label for="proj-title">Title</label>
+            <input type="text" id="proj-title" required placeholder="Project title" />
+          </div>
+
+          <div class="admin-form-row">
+            <div class="form-group">
+              <label for="proj-category">Category</label>
+              <select id="proj-category" class="admin-select">
+                <option value="fullstack">Full-Stack</option>
+                <option value="python">Python</option>
+                <option value="frontend">Frontend</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="proj-badge">Badge</label>
+              <input type="text" id="proj-badge" value="Featured Project" placeholder="e.g. Full-Stack" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="proj-description">Description</label>
+            <textarea id="proj-description" rows="3" required placeholder="Brief summary of the project"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="proj-tech">Technologies (comma-separated)</label>
+            <input type="text" id="proj-tech" placeholder="Python, Flask, SQLite, HTML5, CSS3, JavaScript" />
+          </div>
+
+          <div class="form-group">
+            <label for="proj-highlights">Highlights (one per line)</label>
+            <textarea id="proj-highlights" rows="3" placeholder="Key feature 1&#10;Key feature 2"></textarea>
+          </div>
+
+          <div class="admin-form-row">
+            <div class="form-group">
+              <label for="proj-github">GitHub URL</label>
+              <input type="url" id="proj-github" placeholder="https://github.com/..." />
+            </div>
+            <div class="form-group">
+              <label for="proj-demo">Live Demo URL</label>
+              <input type="text" id="proj-demo" placeholder="https://... or /" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="proj-image">Preview Image Path</label>
+            <input type="text" id="proj-image" value="/assets/project-portfolio.svg" />
+          </div>
+
+          <div class="admin-item-actions">
+            <button type="submit" class="btn btn-primary" id="project-submit-btn">Save Project</button>
+            <button type="button" class="btn btn-glass" id="project-cancel-btn" hidden>Cancel Edit</button>
+          </div>
+        </form>
+
+        <div class="admin-list">
+          <h2 class="admin-panel-title">Existing Projects</h2>
+          {% for project in projects %}
+          <article class="admin-item-card glass-card" data-project-id="{{ project.id }}">
+            <div class="admin-item-head">
+              <div>
+                <h3>{{ project.title }}</h3>
+                <p class="admin-meta">{{ project.category | upper }} &bull; {{ project.badge }} &bull; {{ project.likes_count }} likes</p>
+              </div>
+            </div>
+            <p class="admin-message-body">{{ project.description }}</p>
+            <div class="admin-item-actions">
+              <button type="button" class="btn btn-sm btn-outline edit-project-btn"
+                data-project='{{ project | tojson }}'>
+                Edit
+              </button>
+              <button type="button" class="btn btn-sm btn-danger delete-project-btn" data-id="{{ project.id }}">
+                Delete
+              </button>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SKILLS -->
+    <section class="admin-panel" data-panel="skills" hidden>
+      <div class="admin-split">
+        <form id="skill-form" class="glass-card admin-form-card">
+          <h2 class="admin-panel-title">Add Technical Skill</h2>
+          <div class="form-group">
+            <label for="skill-name">Skill Name</label>
+            <input type="text" id="skill-name" required placeholder="e.g. PostgreSQL" />
+          </div>
+          <div class="form-group">
+            <label for="skill-tagline">Tagline / Description</label>
+            <input type="text" id="skill-tagline" required placeholder="e.g. Relational Database Design & Indexing" />
+          </div>
+          <div class="admin-form-row">
+            <div class="form-group">
+              <label for="skill-icon">Icon</label>
+              <select id="skill-icon" class="admin-select">
+                <option value="code">Code</option>
+                <option value="python">Python</option>
+                <option value="flask">Flask</option>
+                <option value="sql">SQL / Database</option>
+                <option value="html">HTML5</option>
+                <option value="css">CSS3</option>
+                <option value="js">JavaScript</option>
+                <option value="git">Git</option>
+                <option value="github">GitHub</option>
+                <option value="vscode">VS Code</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="skill-color">Accent Color</label>
+              <select id="skill-color" class="admin-select">
+                <option value="python-color">Blue</option>
+                <option value="flask-color">Teal</option>
+                <option value="c-color">Purple</option>
+                <option value="html-color">Orange</option>
+                <option value="css-color">Sky</option>
+                <option value="js-color">Yellow</option>
+                <option value="git-color">Rose</option>
+                <option value="vscode-color">Cyan</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Skill</button>
+        </form>
+
+        <div class="admin-list">
+          <h2 class="admin-panel-title">Current Skills</h2>
+          {% for skill in skills %}
+          <article class="admin-item-card glass-card admin-compact-card">
+            <div>
+              <h3>{{ skill.name }}</h3>
+              <p class="admin-meta">{{ skill.tagline }}</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger delete-skill-btn" data-id="{{ skill.id }}">Delete</button>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EDUCATION -->
+    <section class="admin-panel" data-panel="education" hidden>
+      <div class="admin-split">
+        <form id="education-form" class="glass-card admin-form-card">
+          <h2 class="admin-panel-title">Add Education Entry</h2>
+          <div class="form-group">
+            <label for="edu-period">Period</label>
+            <input type="text" id="edu-period" required placeholder="e.g. 2022 – 2026" />
+          </div>
+          <div class="form-group">
+            <label for="edu-degree">Degree / Program</label>
+            <input type="text" id="edu-degree" required placeholder="e.g. B.Tech in Computer Science" />
+          </div>
+          <div class="form-group">
+            <label for="edu-institution">Institution</label>
+            <input type="text" id="edu-institution" required placeholder="College or University name" />
+          </div>
+          <div class="form-group">
+            <label for="edu-spec">Specialization</label>
+            <input type="text" id="edu-spec" placeholder="e.g. Computer Science and Engineering" />
+          </div>
+          <div class="form-group">
+            <label for="edu-achievements">Highlights (one per line)</label>
+            <textarea id="edu-achievements" rows="3" placeholder="Coursework or achievements..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Education</button>
+        </form>
+
+        <div class="admin-list">
+          <h2 class="admin-panel-title">Academic Timeline</h2>
+          {% for edu in education %}
+          <article class="admin-item-card glass-card">
+            <div class="admin-item-head">
+              <div>
+                <h3>{{ edu.degree }}</h3>
+                <p class="admin-meta">{{ edu.period }} &bull; {{ edu.institution }}</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger delete-edu-btn" data-id="{{ edu.id }}">Delete</button>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SECURITY -->
+    <section class="admin-panel" data-panel="security" hidden>
+      <form id="password-form" class="glass-card admin-form-card" style="max-width: 480px;">
+        <h2 class="admin-panel-title">Change Admin Password</h2>
+        <div class="form-group">
+          <label for="current-password">Current Password</label>
+          <input type="password" id="current-password" required autocomplete="current-password" />
+        </div>
+        <div class="form-group">
+          <label for="new-password">New Password (min 6 chars)</label>
+          <input type="password" id="new-password" required minlength="6" autocomplete="new-password" />
+        </div>
+        <button type="submit" class="btn btn-primary">Update Password</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+
+</html>
